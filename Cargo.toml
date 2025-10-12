@@ -1,5 +1,5 @@
 [package]
-name = "tanpura-cli"
+name = "tanpura"
 version = "0.1.0"
 edition = "2021"
 
@@ -7,3 +7,4 @@ edition = "2021"
 rust-embed = "8.6.0"
 rodio = "0.17"
 crossterm = "0.28"
+ratatui = "0.28"

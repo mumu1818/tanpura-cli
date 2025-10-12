@@ -1,0 +1,9 @@
+[package]
+name = "tanpura-cli"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rust-embed = "8.6.0"
+rodio = "0.17"
+crossterm = "0.28"

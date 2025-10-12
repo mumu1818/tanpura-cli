@@ -1,4 +1,4 @@
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyModifiers};
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use std::time::Duration;
 
 pub struct EventHandler;
@@ -18,6 +18,11 @@ impl EventHandler {
 }
 
 pub fn handle_key_event(key: KeyEvent) -> KeyAction {
+    // Only handle key press events, ignore release events to prevent rapid toggling
+    if key.kind != KeyEventKind::Press {
+        return KeyAction::None;
+    }
+
     match (key.code, key.modifiers) {
         // Quit
         (KeyCode::Char('q'), KeyModifiers::NONE) => KeyAction::Quit,
@@ -48,6 +53,15 @@ pub fn handle_key_event(key: KeyEvent) -> KeyAction {
         (KeyCode::Char('>'), _) | (KeyCode::Char('.'), KeyModifiers::SHIFT) => KeyAction::TempoUp,
         (KeyCode::Char('<'), _) | (KeyCode::Char(','), KeyModifiers::SHIFT) => KeyAction::TempoDown,
 
+        // Fine tuning control
+        (KeyCode::Char('f'), KeyModifiers::NONE) => KeyAction::FineTuningUp,
+        (KeyCode::Char('F'), KeyModifiers::SHIFT) => KeyAction::FineTuningDown,
+        (KeyCode::Char('r'), KeyModifiers::NONE) => KeyAction::ResetFineTuning,
+
+        // Surpeti (drone) volume control
+        (KeyCode::Char('s'), KeyModifiers::NONE) => KeyAction::SurpetiVolumeUp,
+        (KeyCode::Char('S'), KeyModifiers::SHIFT) => KeyAction::SurpetiVolumeDown,
+
         // String toggles
         (KeyCode::Char('1'), _) => KeyAction::ToggleString(1),
         (KeyCode::Char('2'), _) => KeyAction::ToggleString(2),
@@ -59,9 +73,9 @@ pub fn handle_key_event(key: KeyEvent) -> KeyAction {
         (KeyCode::Char('['), _) => KeyAction::CycleNote(false),
         (KeyCode::Char(']'), _) => KeyAction::CycleNote(true),
 
-        // Settings
-        (KeyCode::Char('t'), _) => KeyAction::ToggleTheme,
-        (KeyCode::Char('d'), _) => KeyAction::ToggleDebug,
+        // Settings (only when not using modifier keys)
+        (KeyCode::Char('t'), KeyModifiers::NONE) => KeyAction::ToggleTheme,
+        (KeyCode::Char('d'), KeyModifiers::NONE) => KeyAction::ToggleDebug,
 
         // Playback
         (KeyCode::Char('p'), _) => KeyAction::TogglePlayback,
@@ -86,6 +100,11 @@ pub enum KeyAction {
     ResetPitch,
     TempoUp,
     TempoDown,
+    FineTuningUp,
+    FineTuningDown,
+    ResetFineTuning,
+    SurpetiVolumeUp,
+    SurpetiVolumeDown,
     ToggleString(usize),
     CycleNote(bool), // true = forward, false = backward
     ToggleTheme,

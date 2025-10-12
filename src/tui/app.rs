@@ -98,7 +98,9 @@ pub struct App {
     pub is_playing: bool,
     pub volume: u8,
     pub pitch: f32,
+    pub fine_tuning: f32,    // Fine tuning in cents (-50 to +50)
     pub tempo: f32,
+    pub surpeti_volume: u8,  // Drone volume (0-100)
     pub tanpura_config: TanpuraConfig,
 
     // Settings
@@ -118,7 +120,9 @@ impl Default for App {
             is_playing: false,
             volume: 100,
             pitch: 0.89,
+            fine_tuning: 0.0,
             tempo: 1.0,
+            surpeti_volume: 0,
             tanpura_config: TanpuraConfig::default(),
             theme_dark: false,
             show_debug: false,
@@ -141,16 +145,20 @@ impl App {
             Tab::Tanpura => Tab::Settings,
             Tab::Settings => Tab::Tanpura,
         };
-        self.selected_item = 0;
+        self.selected_item = 0; // Reset to first item in new tab
     }
 
     pub fn previous_tab(&mut self) {
-        self.next_tab(); // Only 2 tabs, so next = previous
+        self.current_tab = match self.current_tab {
+            Tab::Tanpura => Tab::Settings,
+            Tab::Settings => Tab::Tanpura,
+        };
+        self.selected_item = 0; // Reset to first item in new tab
     }
 
     pub fn next_item(&mut self) {
         let max_items = match self.current_tab {
-            Tab::Tanpura => 9, // Play, Volume, Pitch, Tempo, 5 strings
+            Tab::Tanpura => 11, // Play, Volume, Pitch, Fine Tuning, Tempo, Surpeti, 5 strings
             Tab::Settings => 2, // Theme, Debug
         };
         self.selected_item = (self.selected_item + 1) % max_items;
@@ -158,7 +166,7 @@ impl App {
 
     pub fn previous_item(&mut self) {
         let max_items = match self.current_tab {
-            Tab::Tanpura => 9,
+            Tab::Tanpura => 11,
             Tab::Settings => 2,
         };
         self.selected_item = if self.selected_item == 0 {
@@ -193,6 +201,22 @@ impl App {
     pub fn adjust_tempo(&mut self, delta: f32) {
         self.tempo = (self.tempo + delta).clamp(0.2, 3.0);
         self.log(format!("Tempo: {:.2}x", self.tempo));
+    }
+
+    pub fn adjust_fine_tuning(&mut self, delta: f32) {
+        self.fine_tuning = (self.fine_tuning + delta).clamp(-50.0, 50.0);
+        self.log(format!("Fine Tuning: {:.1} cents", self.fine_tuning));
+    }
+
+    pub fn reset_fine_tuning(&mut self) {
+        self.fine_tuning = 0.0;
+        self.log("Fine tuning reset to 0 cents".to_string());
+    }
+
+    pub fn adjust_surpeti_volume(&mut self, delta: i16) {
+        let new_volume = (self.surpeti_volume as i16 + delta).clamp(0, 100) as u8;
+        self.surpeti_volume = new_volume;
+        self.log(format!("Surpeti Volume: {}%", self.surpeti_volume));
     }
 
     pub fn toggle_string(&mut self, string_num: usize) {

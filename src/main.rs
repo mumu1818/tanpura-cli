@@ -110,7 +110,7 @@ fn handle_action(app: &mut App, action: KeyAction, audio_engine: &mut AudioEngin
                     4..=8 => {
                         let string_num = app.selected_item - 3;
                         app.toggle_string(string_num);
-                        if let Some(ref player) = audio_engine.player {
+                        if let Some(player) = audio_engine.player() {
                             player.toggle_string(string_num - 1);
                         }
                     }
@@ -125,49 +125,69 @@ fn handle_action(app: &mut App, action: KeyAction, audio_engine: &mut AudioEngin
         }
         KeyAction::VolumeUp => {
             app.adjust_volume(5);
-            if let Some(ref player) = audio_engine.player {
+            if let Some(player) = audio_engine.player() {
                 player.set_volume(app.volume as f32 / 100.0);
             }
         }
         KeyAction::VolumeDown => {
             app.adjust_volume(-5);
-            if let Some(ref player) = audio_engine.player {
+            if let Some(player) = audio_engine.player() {
                 player.set_volume(app.volume as f32 / 100.0);
             }
         }
         KeyAction::PitchUp => {
             app.adjust_pitch(0.01);
-            if let Some(ref player) = audio_engine.player {
+            if let Some(player) = audio_engine.player() {
                 player.set_pitch(app.pitch);
             }
         }
         KeyAction::PitchDown => {
             app.adjust_pitch(-0.01);
-            if let Some(ref player) = audio_engine.player {
+            if let Some(player) = audio_engine.player() {
                 player.set_pitch(app.pitch);
             }
         }
         KeyAction::ResetPitch => {
             app.reset_pitch();
-            if let Some(ref player) = audio_engine.player {
+            if let Some(player) = audio_engine.player() {
                 player.set_pitch(app.pitch);
             }
         }
         KeyAction::TempoUp => {
             app.adjust_tempo(0.1);
-            if let Some(ref player) = audio_engine.player {
+            if let Some(player) = audio_engine.player() {
                 player.set_tempo(app.tempo);
             }
         }
         KeyAction::TempoDown => {
             app.adjust_tempo(-0.1);
-            if let Some(ref player) = audio_engine.player {
+            if let Some(player) = audio_engine.player() {
                 player.set_tempo(app.tempo);
             }
         }
+        KeyAction::FineTuningUp => {
+            app.adjust_fine_tuning(1.0);
+            // TODO: Apply to audio engine when implemented
+        }
+        KeyAction::FineTuningDown => {
+            app.adjust_fine_tuning(-1.0);
+            // TODO: Apply to audio engine when implemented
+        }
+        KeyAction::ResetFineTuning => {
+            app.reset_fine_tuning();
+            // TODO: Apply to audio engine when implemented
+        }
+        KeyAction::SurpetiVolumeUp => {
+            app.adjust_surpeti_volume(5);
+            // TODO: Apply to audio engine when implemented
+        }
+        KeyAction::SurpetiVolumeDown => {
+            app.adjust_surpeti_volume(-5);
+            // TODO: Apply to audio engine when implemented
+        }
         KeyAction::ToggleString(n) => {
             app.toggle_string(n);
-            if let Some(ref player) = audio_engine.player {
+            if let Some(player) = audio_engine.player() {
                 player.toggle_string(n - 1);
             }
         }
@@ -196,7 +216,7 @@ fn toggle_playback(app: &mut App, audio_engine: &mut AudioEngine) {
                 app.log("Playback started".to_string());
 
                 // Apply current app settings to player
-                if let Some(ref player) = audio_engine.player {
+                if let Some(player) = audio_engine.player() {
                     player.set_pitch(app.pitch);
                     player.set_volume(app.volume as f32 / 100.0);
                     player.set_tempo(app.tempo);

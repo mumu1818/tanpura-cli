@@ -122,10 +122,30 @@ tanpura/
 ├── src/
 │   └── main.rs          # Main application logic
 ├── mp3/                 # Audio samples (embedded at compile time)
+├── mobile/              # Tanpura EQ - React Native + Expo 8-band Channel EQ
 ├── Cargo.toml           # Rust dependencies
 ├── build.rs             # Build script
 └── README.md            # This file
 ```
+
+## Mobile EQ
+
+`mobile/` holds **Tanpura EQ**, a React Native + Expo rebuild of Apple's 8-band
+Channel EQ — a high-pass, a low shelf, four parametric bands, a high shelf and a
+low-pass, with a live spectrum analyser and draggable control points. It runs on
+[`react-native-audio-api`](https://docs.swmansion.com/react-native-audio-api/),
+Software Mansion's Web Audio implementation for React Native, and adapts between
+a phone layout and the full eight-column desktop-style readout on tablets.
+
+```bash
+cd mobile
+npm install
+npx expo prebuild
+npx expo run:ios       # or: npx expo run:android
+```
+
+See [`mobile/README.md`](mobile/README.md) for the controls, the gesture map and
+notes on the filter maths.
 
 ## Configuration
 
@@ -157,8 +177,9 @@ tanpura/
 
 ### Planned Features
 - [ ] **Mobile Support** (Android/iOS) - Cross-platform build for mobile devices
+      (an Expo app with an 8-band EQ now lives in `mobile/`)
 - [ ] Additional Ragas and scales (C, D, E, etc.)
-- [ ] GUI interface with visual feedback
+- [x] GUI interface with visual feedback (`mobile/` - 8-band Channel EQ)
 - [ ] MIDI input support for live control
 - [ ] Recording/export functionality
 - [ ] Preset management system
